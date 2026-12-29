@@ -1,0 +1,34 @@
+# Model weights are not included in this repository.
+*.gguf
+*.gguf.*
+*.lut
+*.tmaclut
+*.bin
+
+# Runtime and build artifacts
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+build/
+build-poly/
+engine-poly/
+.venv/
+node_modules/
+
+# Local caches and logs
+logs/
+conv-cache/
+conv-cache-*/
+tune_results/
+*.log
+*.png
+!screenshots/chat-ui.png
+
+# Local tooling
+dev-tools/
+.DS_Store
+Thumbs.db
