@@ -68,3 +68,12 @@ Startup with the final config (typical, depends on free RAM / page cache):
 
 4. **16 GB RAM without zram**
    A pinned mirror large enough to hold all cold experts (~7.7 GiB) starves the OS and was slower in testing. The 5.7 GiB mirror is the best measured compromise.
+
+## Memory headroom clamp and preflight (2026-12-30 evening)
+
+`Engine` builds the pinned cold-expert mirror with `cap = min(STRATA_POLY_MIRROR_MAX_GIB, ram_available() - kHeadroom)`.
+With `STRATA_POLY_PREFILL_FAST=1` the default `kHeadroom` is 2 GiB, so a launch with only ~7.1 GiB available clamped
+the mirror to 5.1 GiB (4,362 pinned experts) and dropped decode from 77 to 64.9 tok/s. Setting
+`STRATA_POLY_MIRROR_HEADROOM_MIB=1024` and requiring >= 8.2 GiB free RAM at launch (`scripts/preflight_ram.py`)
+keeps the full 6.3 GiB mirror (5,381 experts). Measured limits: ~7.6 GiB available -> 5.5 GiB mirror;
+6.8 GiB mirror starved the 16 GB host and hung; 6.3 GiB is the safe maximum.

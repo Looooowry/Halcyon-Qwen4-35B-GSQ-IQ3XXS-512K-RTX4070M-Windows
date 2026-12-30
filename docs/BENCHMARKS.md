@@ -86,3 +86,32 @@ On this Windows machine:
 - Windows has no zram equivalent; the 16 GB physical RAM is shared with the OS and the coding harness.
 
 Closing the rest of the gap requires making CPU experts faster (for example AVX-512 VNNI kernels for Zen 4, which this build does not use) or increasing expert coverage without starving the OS. Those are future work; this repository reports the measured 77.0 tok/s result honestly.
+
+## 4. 2026-12-30 evening update: MTP draft temperature 0.6 and 6.3 GiB mirror
+
+Current `config/halcyon-fixed.json` differs from the 77.0 tok/s configuration above by:
+`STRATA_POLY_MTP_DRAW_TEMP=0.6` (was default 0.4), `STRATA_POLY_MIRROR_MAX_GIB=6.3` (was 5.7),
+`STRATA_POLY_MIRROR_HEADROOM_MIB=1024` (new), and removal of `--draft-head-q4` (native zero-copy draft head;
+VRAM experts 3,948 -> 4,051). Launch preflight (`scripts/preflight_ram.py`) requires >= 8.2 GiB free RAM;
+6.8 GiB mirror experiments hung under 16 GB RAM and were rejected.
+
+Paired fast benchmark (`bench/bench_fast.py`, fixed 5.5 GiB mirror for the temperature comparison):
+
+| Draft temp | code1 | code2 | text1 | text2 | avg |
+|---|---:|---:|---:|---:|---:|
+| 0.4 (old) | 59.8 | 77.0 | 58.5 | 81.4 | 69.2 tok/s |
+| 0.6 run A | 71.1 | 86.6 | 79.5 | 74.2 | 77.9 tok/s |
+| 0.6 run B | 64.1 | 79.9 | 86.5 | 80.1 | 77.7 tok/s |
+| 0.8 | 66.7 | 83.1 | 60.0 | 79.8 | 72.4 tok/s |
+
+Final configuration (6.30 GiB mirror, 5,381 pinned cold experts, 4,051 VRAM experts):
+
+- `bench_fast.py`: code 74.8 / 102.3 tok/s, Chinese prose 63.5 / 77.3 tok/s (first / second run, 500/350 tokens).
+- `bench_long_agent.py`: T1 1000-token agent reasoning **82.0 tok/s** (was 66.1), draft acceptance 77.4% (was 44.4%);
+  T2 25K cold prompt + 600 tokens **90.4 tok/s** (was 71.4), acceptance 93.1%, prompt read 15.6 s (was 17.1 s).
+
+Why quality is unchanged: `STRATA_POLY_MTP_DRAW_TEMP` only sets `dctx.temperature` for the MTP draft-proposal
+context (`main.cpp`). Target tokens are always verified by `Sampler::verify_leviathan` (`sampler.hpp`):
+accept with probability `min(1, p(d)/q(d))`, otherwise reject and sample from the residual `max(0, p-q)`.
+The resulting output distribution equals the target distribution at the requested sampling settings (temp 1.0,
+top_p 0.95, top_k 20) regardless of the draft temperature. No weights are modified or re-quantized.

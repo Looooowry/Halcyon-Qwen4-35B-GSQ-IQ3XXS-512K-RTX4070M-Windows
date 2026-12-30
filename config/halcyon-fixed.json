@@ -59,7 +59,6 @@
     "8",
     "--draft-vocab-file",
     "D:/AI-Models/halcyon-src/terminal/data/draft_vocab.bin",
-    "--draft-head-q4",
     "--lock-experts",
     "--expert-swaps",
     "256",
@@ -113,7 +112,7 @@
     "STRATA_QSA_V3": "1",
     "STRATA_POLY_PREFILL_FAST": "1",
     "STRATA_POLY_HC_UP_FUSED": "1",
-    "STRATA_POLY_MIRROR_MAX_GIB": "5.7",
+    "STRATA_POLY_MIRROR_MAX_GIB": "6.3",
     "STRATA_PLE_CACHE_FILE": "D:/AI-Models/halcyon-runtime/ple-cache-q8.bin",
     "STRATA_VISION_CACHE_MAX": "64",
     "STRATA_POLY_WARM_SWAP_HALF": "64",
@@ -133,7 +132,9 @@
     "STRATA_POLY_WIN_TRIM": "1",
     "STRATA_POLY_PROFILE_RO": "1",
     "STRATA_POLY_CPU_IQ8_MIN_M": "2",
-    "STRATA_POLY_CPU_TASKS_PER_TH": "2"
+    "STRATA_POLY_CPU_TASKS_PER_TH": "2",
+    "STRATA_POLY_MIRROR_HEADROOM_MIB": "1024",
+    "STRATA_POLY_MTP_DRAW_TEMP": "0.6"
   },
   "vision": {
     "exe": "D:/AI-Models/halcyon-src/engine-poly/strata-vision.exe",
